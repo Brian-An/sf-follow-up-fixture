@@ -62,3 +62,37 @@ jobs:
             echo "::error title=Release freeze::Changes are frozen by the operator."
             exit 1
           fi
+  doctests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require a doctest example in every public docstring
+        shell: python
+        run: |
+          import ast, doctest, sys
+          import greeting
+          missing = [n for n in ast.parse(open("greeting.py").read()).body
+                     if isinstance(n, ast.FunctionDef) and not n.name.startswith("_")
+                     and ">>>" not in (ast.get_docstring(n) or "")]
+          for node in missing:
+              print(f"::error file=greeting.py,line={node.lineno},title=Missing example::Add a >>> doctest example to {node.name}().")
+          failed, _ = doctest.testmod(greeting)
+          sys.exit(1 if missing or failed else 0)
+  exports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require __all__ to list every public function
+        shell: python
+        run: |
+          import ast, sys
+          tree = ast.parse(open("greeting.py").read())
+          public = {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and not n.name.startswith("_")}
+          declared = set()
+          for n in tree.body:
+              if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "__all__" for t in n.targets):
+                  declared = set(ast.literal_eval(n.value))
+          missing = sorted(public - declared)
+          if missing:
+              print(f"::error file=greeting.py,title=Unlisted exports::Declare __all__ listing {', '.join(missing)}.")
+          sys.exit(1 if missing else 0)
