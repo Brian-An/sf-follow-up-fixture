@@ -1,0 +1,19 @@
+.github/workflows/ci.yml
+  s_1b1eaafe1b7198::t_47f3383779e190 65-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aacf7e98e083fd38a79550d54e0a977495d376fe",
+  "prompts": {},
+  "sessions": {
+    "s_1b1eaafe1b7198": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d23-945b-74b2-b145-35836c4a22b6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
