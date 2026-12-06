@@ -25,3 +25,17 @@ jobs:
           fi
           echo "::error file=CHANGELOG.md,title=Missing changelog entry::Add a bullet under '## Unreleased' in CHANGELOG.md describing this change."
           exit 1
+  docstrings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require docstrings on public functions
+        shell: python
+        run: |
+          import ast, sys
+          missing = []
+          for node in ast.parse(open("greeting.py").read()).body:
+              if isinstance(node, ast.FunctionDef) and not node.name.startswith("_") and ast.get_docstring(node) is None:
+                  missing.append(node)
+                  print(f"::error file=greeting.py,line={node.lineno},title=Missing docstring::Public function {node.name}() needs a one-line docstring.")
+          sys.exit(1 if missing else 0)
