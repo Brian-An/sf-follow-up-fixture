@@ -39,3 +39,17 @@ jobs:
                   missing.append(node)
                   print(f"::error file=greeting.py,line={node.lineno},title=Missing docstring::Public function {node.name}() needs a one-line docstring.")
           sys.exit(1 if missing else 0)
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require README usage for every public function
+        shell: python
+        run: |
+          import ast, sys
+          readme = open("README.md").read()
+          missing = [n.name for n in ast.parse(open("greeting.py").read()).body
+                     if isinstance(n, ast.FunctionDef) and not n.name.startswith("_") and f"{n.name}(" not in readme]
+          for name in missing:
+              print(f"::error file=README.md,title=Undocumented function::Show {name}() in a README usage example.")
+          sys.exit(1 if missing else 0)
