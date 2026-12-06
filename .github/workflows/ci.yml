@@ -53,3 +53,12 @@ jobs:
           for name in missing:
               print(f"::error file=README.md,title=Undocumented function::Show {name}() in a README usage example.")
           sys.exit(1 if missing else 0)
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Respect the operator release freeze
+        run: |
+          if [ "${{ vars.RELEASE_FREEZE }}" = "true" ]; then
+            echo "::error title=Release freeze::Changes are frozen by the operator."
+            exit 1
+          fi
