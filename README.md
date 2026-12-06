@@ -10,3 +10,4 @@ from greeting import greet, whisper
 greet("Ada")  # "Hello, Ada!"
 whisper("Ada")  # "hello, ada..."
 ```
+Edited by hand outside Software Factory.
